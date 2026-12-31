@@ -21,6 +21,13 @@ resource "google_compute_subnetwork" "spark_subnet" {
   network                  = google_compute_network.vpc.self_link
   ip_cidr_range            = "10.10.0.0/24"
   private_ip_google_access = true # węzły mogą sięgać do GCS bez external IP
+
+  # VPC Flow Logs — próbkowane, żeby ograniczyć koszt
+  log_config {
+    aggregation_interval = "INTERVAL_10_MIN"
+    flow_sampling        = 0.5
+    metadata             = "INCLUDE_ALL_METADATA"
+  }
 }
 
 # Reguły firewall ─────────────────────────────────────────────────────────────

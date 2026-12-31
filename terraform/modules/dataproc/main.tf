@@ -9,6 +9,7 @@ terraform {
 }
 
 resource "google_dataproc_cluster" "spark" {
+  #checkov:skip=CKV_GCP_91:Projekt szkoleniowy - wystarcza szyfrowanie kluczami Google, CSEK/KMS to dodatkowy koszt
   name    = var.cluster_name
   project = var.project_id
   region  = var.region

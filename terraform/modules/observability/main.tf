@@ -100,12 +100,24 @@ resource "google_project_iam_member" "grafana_monitoring_viewer" {
 # Provisioning Grafany (datasource + dashboardy) montowany jako wolumen GCS.
 # Dysk Cloud Run jest ulotny, więc dashboardy żyją w repo, nie w Grafanie.
 resource "google_storage_bucket" "grafana_provisioning" {
+  #checkov:skip=CKV_GCP_62:Projekt szkoleniowy - bez osobnego bucketu na access logi
   name          = "grafana-provisioning-${var.env}-${var.name_suffix}"
   project       = var.project_id
   location      = var.region
   force_destroy = true
 
   uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  versioning {
+    enabled = true
+  }
+
+  # przy włączonym wersjonowaniu trzymamy tylko 3 nowsze wersje obiektu
+  lifecycle_rule {
+    condition { num_newer_versions = 3 }
+    action { type = "Delete" }
+  }
 }
 
 resource "google_storage_bucket_object" "grafana_provisioning" {
