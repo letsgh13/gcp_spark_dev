@@ -15,12 +15,24 @@ locals {
 
 # Bucket na staging (jary, logi jobów)
 resource "google_storage_bucket" "staging" {
+  #checkov:skip=CKV_GCP_62:Projekt szkoleniowy - bez osobnego bucketu na access logi
   name          = "spark-staging-${var.env}-${local.suffix}"
   project       = var.project_id
   location      = var.region
   force_destroy = true # wygodne w środowisku szkoleniowym
 
   uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  versioning {
+    enabled = true
+  }
+
+  # przy włączonym wersjonowaniu trzymamy tylko 3 nowsze wersje obiektu
+  lifecycle_rule {
+    condition { num_newer_versions = 3 }
+    action { type = "Delete" }
+  }
 
   lifecycle_rule {
     condition { age = 7 }
@@ -30,12 +42,24 @@ resource "google_storage_bucket" "staging" {
 
 # Bucket na dane (input / output)
 resource "google_storage_bucket" "data" {
+  #checkov:skip=CKV_GCP_62:Projekt szkoleniowy - bez osobnego bucketu na access logi
   name          = "spark-data-${var.env}-${local.suffix}"
   project       = var.project_id
   location      = var.region
   force_destroy = true
 
   uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  versioning {
+    enabled = true
+  }
+
+  # przy włączonym wersjonowaniu trzymamy tylko 3 nowsze wersje obiektu
+  lifecycle_rule {
+    condition { num_newer_versions = 3 }
+    action { type = "Delete" }
+  }
 }
 
 # Service Account dla Dataproc
