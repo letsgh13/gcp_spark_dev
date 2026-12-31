@@ -71,7 +71,7 @@ jobs:
 
     steps:
       - name: Create or update review comment
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           REVIEW: ${{ needs.review.outputs.final_message }}
         with:
